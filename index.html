@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Urla Yarımadası'nda enerji hatlarının 2026 orman yangını riski: uydu verisi ve makine öğrenmesiyle hat bazlı risk analizi, öncelikli müdahale noktaları ve 2026 sezonu geriye dönük testi.">
+<meta property="og:title" content="Hat Güzergâhı Yangın Riski · Urla Yarımadası 2026">
+<meta property="og:description" content="263 km hattın 84 km'si çok yüksek riskte. 2026 yazında yanan alanın %91'i alarm günlerine denk geldi.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mirsatg.github.io/hat-yangin-riski/">
+<meta property="og:image" content="https://mirsatg.github.io/hat-yangin-riski/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>Hat Güzergâhı Yangın Riski</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="lib/leaflet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>window.L||document.write('<script src="lib/leaflet.js"><\/script>')</script>
+<script src="data.js?v=3"></script>
+<style>
+:root{--bg:#14171c;--panel:#1b1f26;--card:#222731;--line:#2e3440;--ink:#e9ecf1;--muted:#9aa3b2;
+ --c3:#f7c956;--c4:#f7844c;--c5:#cc3b3c;--low:#6b7280;--acc:#f7844c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
+#top{height:56px;display:flex;align-items:center;gap:14px;padding:0 16px 0 18px;background:#101318;border-bottom:1px solid var(--line)}
+#top .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+#top .brand b{font-family:"Source Serif 4",Georgia,serif;font-size:17px;font-weight:600;white-space:nowrap}
+#top .brand span{color:var(--muted);font-size:12.5px;white-space:nowrap}
+#top nav{display:flex;gap:6px;flex-wrap:wrap}
+#top nav button{background:transparent;border-color:transparent;font-size:13.5px;min-height:38px}
+#top nav button:hover{background:#1f242c;border-color:var(--line)}
+#top nav button.pri{background:var(--acc);color:#16110d;border-color:var(--acc);font-weight:600}
+#app{display:grid;grid-template-columns:330px minmax(0,1fr) 330px;height:calc(100vh - 56px)}
+aside{overflow-y:auto;background:var(--panel);padding:18px 18px 16px;display:flex;flex-direction:column}
+#left{border-right:1px solid var(--line)}#right{border-left:1px solid var(--line)}
+#left .card{padding:10px 12px}
+h1{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:22px;line-height:1.15;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--muted);font-size:12.5px;margin-bottom:12px}
+.sub b{color:var(--ink);font-weight:500}
+h2{font-family:"Source Serif 4",Georgia,serif;font-size:16px;font-weight:600;margin:16px 0 8px;color:var(--ink)}
+h2 span{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 14px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.kpi b{display:block;font-size:22px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi b small{font-size:14px;color:var(--muted);font-weight:500;margin-left:3px}
+.kpi span{font-size:12px;line-height:1.3;display:block;color:var(--muted)}
+.kpi.k5 b{color:var(--c5)}.kpi.k4 b{color:var(--c4)}
+.note{font-size:13px;color:var(--muted)}
+p{margin:0 0 8px}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:-4px}
+.row{display:flex;align-items:center;gap:9px;margin:6px 0}
+.row label{cursor:pointer;flex:1}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc)}
+.bar{display:grid;grid-template-columns:88px minmax(0,1fr) 62px;align-items:center;gap:8px;font-size:13px;margin:5px 0}
+.bar .t{height:9px;border-radius:5px;background:#2b313c;overflow:hidden}.bar .t i{display:block;height:100%;border-radius:5px}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+button{font:inherit;color:var(--ink);background:#2a303b;border:1px solid var(--line);border-radius:7px;padding:7px 11px;cursor:pointer;min-height:36px}
+button:hover{border-color:#4a5263}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg button{font-size:13px;padding:5px 10px}
+.seg button.on,button.on{background:var(--ink);color:#15181d;border-color:var(--ink)}
+#swipeBtn{width:100%;font-weight:600;min-height:40px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12.5px;line-height:1.35;margin-top:4px}
+.facts b{font-size:18px;font-variant-numeric:tabular-nums;color:var(--c5);text-align:right}
+.facts span{color:#cfd5de;align-self:center}
+.list{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:4px}
+.lay{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;font-size:13px}.lay .row{margin:3px 0}
+.ghost{margin-top:12px;background:transparent;width:100%;color:#f9a77a;border-color:#4a3a33}
+.modal{position:fixed;inset:0;z-index:2000;background:rgba(5,7,10,.7);display:grid;place-items:center;padding:16px}.modal[hidden]{display:none}
+.modal .box{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;max-width:640px;width:100%;max-height:86vh;overflow-y:auto;padding:22px 24px}
+.box h2{font-size:20px}
+.ex{max-width:720px!important;padding:28px 30px!important}
+.ex h1{font-size:30px;margin:4px 0 6px}
+.lede{font-size:15.5px;color:#cfd5de;max-width:68ch;margin-bottom:16px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.g3 .card h3,.g2 .card h3{font-size:14px;margin:0 0 6px;font-weight:600}
+.g3 .card p,.g2 .card p,.g3 .card li{font-size:13.5px;color:#c9cfd8}
+.g3 .card .big{font-size:28px;font-weight:600;color:var(--c5);line-height:1.1;font-variant-numeric:tabular-nums}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+ol.act{margin:6px 0 0;padding-left:20px}ol.act li{margin:0 0 7px;font-size:14px;color:#d7dce4}ol.act b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips span{font-size:12.5px;padding:4px 10px;border-radius:14px;background:#2a303b;border:1px solid var(--line)}
+.cta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.cta button.pri{background:var(--acc);color:#16110d;border-color:var(--acc);font-weight:600;min-height:44px;padding:8px 18px}
+.todo{list-style:none;padding:0;margin:4px 0 0}.todo li{font-size:12.8px;color:#cfd5de;padding:5px 0 5px 22px;position:relative;border-top:1px solid var(--line)}
+.todo li:first-child{border-top:0}.todo li::before{content:"";position:absolute;left:2px;top:10px;width:9px;height:9px;border-radius:2px;background:var(--acc)}
+@media(max-width:700px){.g3,.g2{grid-template-columns:1fr}.ex h1{font-size:24px}}
+.x{position:absolute;top:10px;right:10px;width:40px;height:40px;font-size:22px;line-height:1;padding:0}
+.it{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:52px}
+.it.sel{border-color:var(--acc);background:#2c2622}
+.it .n{width:30px;height:30px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-weight:600;font-size:13px;border:2px solid #111}
+.it .a{font-size:13.5px;line-height:1.3}.it .a small{display:block;color:var(--muted);font-size:12.5px}
+.it .p{font-weight:600;font-variant-numeric:tabular-nums;font-size:15px}
+.sw{display:inline-block;width:22px;height:0;border-top:4px solid;vertical-align:middle;border-radius:2px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle}
+details{border-top:1px solid var(--line);padding:9px 0}
+details summary{cursor:pointer;font-weight:600;font-size:14px}
+details p,details li{font-size:13.3px;color:#c9cfd8}
+details ul{padding-left:18px;margin:6px 0}
+a{color:#f9a77a}
+table.t{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+table.t td,table.t th{padding:4px 2px;border-bottom:1px solid var(--line);text-align:left}
+table.t td:last-child,table.t th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#mapwrap{position:relative;height:100%}
+#map{position:absolute;inset:0;background:#0f1216}
+.leaflet-container{font-family:Inter,sans-serif}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#1f242c;color:var(--ink);box-shadow:0 4px 18px rgba(0,0,0,.5)}
+.leaflet-popup-content{margin:12px 14px;min-width:230px;font-size:13px}
+.leaflet-container a.leaflet-popup-close-button{color:#aaa}
+.pp h3{font-family:"Source Serif 4",Georgia,serif;font-size:16px;margin:0 0 6px}
+.pp table{width:100%;border-collapse:collapse}.pp td{padding:2px 0}.pp td:first-child{color:var(--muted);width:110px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#111}
+.leaflet-control-zoom a{background:#222731!important;color:#e9ecf1!important;border-color:#2e3440!important}
+.leaflet-control-attribution{background:rgba(20,23,28,.8)!important;color:#8b93a1!important}
+.leaflet-control-attribution a{color:#b5bcc8!important}
+.lbl{background:transparent;border:0;box-shadow:none;color:#c3c9d3;font-size:12px;font-weight:500;text-shadow:0 0 3px #000,0 0 3px #000}
+.lbl:before{display:none}
+.pin{width:22px;height:22px;border-radius:50%;background:#fff;color:#111;border:2px solid #111;display:grid;place-items:center;font:600 11px Inter,sans-serif;box-shadow:0 1px 5px rgba(0,0,0,.6)}
+.pin.sel{background:var(--acc);transform:scale(1.25)}
+.legend{position:absolute;right:12px;bottom:28px;z-index:800;background:rgba(27,31,38,.94);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.7;max-width:250px}
+.legend b{display:block;font-size:13px;margin-bottom:4px}
+.lg{display:flex;align-items:center;gap:7px;cursor:pointer;margin:3px 0}.lg input{width:15px;height:15px}
+.rl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin:0 0 6px 22px}
+.legend .ramp{margin-left:22px}
+.ramp{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--c3),var(--c4),var(--c5),#7d1726);margin:3px 0 1px}
+#divider{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;z-index:700;display:none;cursor:ew-resize;touch-action:none}
+#divider .h{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-size:15px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.tag{position:absolute;top:14px;z-index:700;background:rgba(20,23,28,.9);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;display:none}
+#tagL{left:60px}#tagR{right:14px}
+#scen{position:absolute;left:12px;right:12px;bottom:12px;z-index:850;background:rgba(20,23,28,.95);border:1px solid var(--line);border-radius:10px;padding:10px 14px 8px;display:none}
+#scen .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+#scen .hd b{font-family:"Source Serif 4",Georgia,serif;font-size:17px}
+#scen .hd .st{font-size:13px;color:var(--muted)}
+#scen .hd .al{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:10px}
+#scen .hd .close{margin-left:auto;min-height:32px;padding:4px 10px;font-size:13px}
+#scen .hd .play{min-height:32px;padding:4px 12px;font-size:13px}
+#chart{position:relative;height:110px;cursor:pointer}
+#chart svg{position:absolute;inset:0;width:100%;height:100%}
+#scen input[type=range]{height:20px;margin:0}
+#scen .lgz{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+#scen .lgz i{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin-right:4px}
+body.scen .legend{display:none}
+.scard .big2{font-size:24px;font-weight:600;color:var(--c5);font-variant-numeric:tabular-nums}
+#scenBtn{width:100%;font-weight:600;min-height:40px;margin-top:8px;background:var(--acc);color:#16110d;border-color:var(--acc)}
+@media(min-width:861px) and (max-width:1250px){
+ #app{grid-template-columns:280px minmax(0,1fr) 290px}
+ aside{padding:14px 14px 12px}
+ h1{font-size:21px}
+ .kpi b{font-size:21px}
+ #top .brand span{display:none}
+ #top nav button{font-size:12.5px;padding:6px 8px}
+ .it .a{font-size:12.5px}
+ #scen .lgz{display:none}
+ .ticks{font-size:10.5px;gap:6px}
+ .ticks span{text-align:center}
+}
+@media(max-width:860px){
+ #app{display:flex;flex-direction:column;height:auto}
+ #top{height:auto;flex-wrap:wrap;padding:10px 12px}#top .brand span{display:none}
+ #mapwrap{order:-1}
+ #mapwrap{height:52vh;position:sticky;top:0;z-index:5}
+ aside{border:0!important;border-top:1px solid var(--line)!important;overflow:visible}
+ .list{max-height:none}
+ .legend{right:8px;bottom:22px;font-size:12px;padding:8px 10px}
+ #tagL{left:52px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header id="top">
+ <div class="brand"><svg width="22" height="26" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3-1-5 1-8z" fill="#cc3b3c"/><path d="M10 10c1 2 3 3 3 6a3 3 0 0 1-6 0c0-2 2-3 3-6z" fill="#f7c956"/></svg>
+  <b>Hat Güzergâhı Yangın Riski</b><span>Urla Yarımadası pilotu · 2026</span></div>
+ <nav>
+  <button data-open="exec" class="pri">Yönetici özeti</button>
+  <button data-open="meth">Yöntem ve doğruluk</button>
+  <button data-open="about">Hazırlayan</button>
+  <button id="csvBtn">Saha listesi (CSV)</button>
+ </nav>
+</header>
+<div id="app">
+<aside id="left">
+ <h1>Yarımadadaki hatların üçte ikisi yüksek yangın riski altında</h1>
+ <div class="kpis" id="kpis"></div>
+
+ <h2><span>1 ·</span> Risk eşiği</h2>
+ <div class="card">
+  <input type="range" id="thr" min="3" max="5" step="1" value="4" aria-label="Risk eşiği">
+  <div class="ticks"><span>Orta ve üstü</span><span>Yüksek ve üstü</span><span>Çok yüksek</span></div>
+  <div class="row" style="margin-top:6px"><span class="note" style="width:62px">Opaklık</span><input type="range" id="op" min="20" max="100" value="70" aria-label="Opaklık"></div>
+ </div>
+
+ <h2><span>2 ·</span> Model ve gerçek</h2>
+ <div class="card">
+  <button id="swipeBtn" aria-pressed="false">Karşılaştırma perdesini aç</button>
+  <div class="seg" id="yrSeg">
+   <button data-y="2026">2026</button><button data-y="2024" class="on">2024–2026</button><button data-y="all">2016–2026</button>
+  </div>
+  <div class="facts">
+   <b>%82</b><span>2026'da yanan alan modelin en riskli dediği yerde</span>
+  </div>
+ </div>
+
+
+ <h2><span>4 ·</span> 2026 sezonu: geriye dönük test</h2>
+ <div class="card scard">
+  <div class="facts" style="margin-top:0">
+   <b>%91</b><span>yaz yangınlarında yanan alanın, sistemin alarm vereceği günlere denk gelen payı</span>
+  </div>
+  <button id="scenBtn">2026 sezonunu oynat</button>
+ </div>
+ <button class="ghost" data-open="exec">Önerilen aksiyonlar →</button>
+</aside>
+
+<div id="mapwrap">
+ <div id="map"></div>
+ <div id="divider" role="slider" aria-label="Karşılaştırma perdesi" tabindex="0"><div class="h">◀▶</div></div>
+ <div class="tag" id="tagL">Model: 2026 risk tahmini</div>
+ <div class="tag" id="tagR">Gerçek: uydudan yanık alanlar</div>
+ <div id="scen" aria-label="2026 sezonu senaryosu">
+  <div class="hd"><button class="play" id="play">▶ Oynat</button><b id="scDay">30 Temmuz 2026</b><span class="al" id="scAl"></span><span class="st" id="scSt"></span><button class="close" id="scClose">Kapat ×</button></div>
+  <div id="chart"></div>
+  <input type="range" id="scR" min="0" max="152" value="59" aria-label="Gün seç">
+  <div class="lgz"><span><i style="border-color:#8fb8de"></i>Batı (Çeşme–Alaçatı)</span><span><i style="border-color:#c3a6e0"></i>Orta (Urla)</span><span><i style="border-color:#f7c956"></i>Doğu (Seferihisar)</span><span><i style="border-color:#cc3b3c;border-top-style:dashed"></i>Alarm eşiği</span><span>🔥 Gerçekleşen yangın</span></div>
+ </div>
+ <div class="legend" id="legend">
+  <b>Katmanlar</b>
+  <label class="lg"><input type="checkbox" id="lyRisk" checked> Yangın riski 2026</label>
+  <div class="ramp"></div>
+  <div class="rl"><span>Orta</span><span>Yüksek</span><span>Çok yüksek</span></div>
+  <label class="lg"><input type="checkbox" id="lySeg" checked> <span class="sw" style="border-color:var(--c5)"></span> Hat segmentleri</label>
+  <label class="lg"><input type="checkbox" id="lyPts" checked> <span class="dot" style="background:#fff;border:2px solid #111"></span> Öncelikli noktalar</label>
+  <label class="lg"><input type="checkbox" id="lyBurn" checked> <span class="sw" style="border-color:#fff;border-top-style:dashed"></span> Yanık alanlar (EFFIS)</label>
+  <label class="lg"><input type="checkbox" id="lyF26"> <span class="sw" style="border-color:#cc3b3c;width:8px;border-top-width:8px;border-radius:50%"></span> 2026 yangın tespitleri</label>
+  <label class="lg"><input type="checkbox" id="lyTes"> <span class="dot" style="background:#8fb8de"></span> Trafo, santral, RES</label>
+ </div>
+</div>
+<aside id="right">
+ <h2 style="margin-top:0"><span>3 ·</span> Öncelikli 20 müdahale noktası</h2>
+ <p class="note">Tıkla, haritada göster.</p>
+ <div class="seg" id="erSeg">
+  <button data-e="all" class="on">Tümü</button><button data-e="Kolay">Kolay</button><button data-e="Orta">Orta</button><button data-e="Zor">Zor</button>
+ </div>
+ <div class="list" id="list"></div>
+ <h2>Risk sınıfına göre hat</h2>
+ <div id="bars"></div>
+</aside>
+<div id="exec" class="modal" hidden><div class="box ex" role="dialog" aria-modal="true" aria-labelledby="exT">
+ <button class="x" data-close aria-label="Kapat">×</button>
+ <h1 id="exT">Bakım ekiplerini hattın üçte birine odaklamak</h1>
+ <p class="lede">Urla Yarımadası'ndaki 263 km hat, uydu verisiyle yangın riskine göre puanlandı.</p>
+ <div class="g3">
+  <div class="card"><div class="big">84 km</div><p>çok yüksek riskli hat</p></div>
+  <div class="card"><div class="big">11 km</div><p>riskli ve yola 1 km'den uzak</p></div>
+  <div class="card"><div class="big">%82</div><p>2026'da yanan alanın modelin en riskli dediği yerde kalan payı</p></div>
+ </div>
+ <div class="card" style="margin:0 0 12px;display:flex;gap:14px;align-items:center"><div class="big" style="font-size:30px;font-weight:600;color:var(--c5);flex:none">%91</div><p style="margin:0">Risk haritası hava durumuyla birleşince: 2026 yazında yanan alanın %91'i, sistemin <b>alarm vereceği</b> günlerde yandı. Alarm sezonun yalnızca 20 gününde çalardı.</p></div>
+ <ol class="act">
+  <li><b>Nisan–Mayıs:</b> 20 öncelikli noktada koridor temizliği</li>
+  <li><b>Sezon öncesi:</b> 11 km kritik hat için erişim planı</li>
+  <li><b>Haziran–Ekim:</b> 84 km'de sık devriye</li>
+ </ol>
+ <div class="cta"><button class="pri" data-close>Haritayı incele</button><button data-open="about">Hazırlayan</button></div>
+</div></div>
+<div id="about" class="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="abT">
+ <button class="x" data-close aria-label="Kapat">×</button>
+ <h2 id="abT" style="margin-top:0">Selim Mirsat Gül · CBS ve Uzaktan Algılama</h2>
+ <p>Bu çalışmayı, elektrik dağıtım şebekelerinde bakım planlamasına CBS ile nasıl katkı sağlanabileceğini göstermek için kendi inisiyatifimle hazırladım. Uydu verisinden makine öğrenmesi modeline, hat analizinden bu arayüze kadar uçtan uca bir CBS iş akışı.</p>
+ <h3 style="font-size:14px;margin:14px 0 4px">Bu projede kullandığım beceriler</h3>
+ <div class="chips"><span>Google Earth Engine</span><span>Makine öğrenmesi (Random Forest)</span><span>Uzaktan algılama: MODIS, VIIRS, EFFIS</span><span>Python · GeoPandas · Rasterio</span><span>ArcGIS Online · Dashboards · Experience Builder</span><span>Ağ ve koridor analizi</span><span>Web haritacılığı · Leaflet · JavaScript</span><span>Model doğrulama (AUC, zamansal ve mekânsal test)</span></div>
+ <h3 style="font-size:14px;margin:14px 0 4px">Diğer çalışmalarım</h3>
+ <ul style="padding-left:18px;margin:4px 0">
+  <li><a href="https://mirsatg.github.io/izmir-tahiri-atlas/">İzmir Tarihi Haritalar Atlası</a>: 29 tarihi harita, 14. yüzyıldan 2026'ya mekânsal süreklilik</li>
+  <li><a href="https://storymaps.arcgis.com/stories/39caa96a98db46268b5cc4d87a73b146">ArcGIS StoryMap çalışması</a></li>
+  <li><a href="https://www.arcgis.com/apps/dashboards/d6b4c964e3a24b65b9da0dd15ffdee5d">ArcGIS Dashboard çalışması</a></li>
+ </ul>
+ <div id="contact" class="card" style="margin-top:12px"></div>
+</div></div>
+<div id="meth" class="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="methT">
+ <button id="methX" class="x" data-close aria-label="Kapat">×</button>
+ <h2 id="methT" style="margin-top:0">Yöntem, doğruluk ve kaynaklar</h2>
+ <details open><summary>Model ne öğreniyor?</summary>
+  <p>Random Forest (300 ağaç) 2003–2026 arasındaki 25.766 örnekle eğitildi. Etiket, Haziran–Ekim aylarında güveni %50 ve üzeri olan MODIS/VIIRS aktif yangın tespitleri. Sanayi bacası gibi her yıl yanan sabit noktalar ve yerleşim/tarım alanları çıkarıldı; yalnız orman, çalı ve çayır pikselleri kullanıldı.</p>
+  <p>Değişkenlerin etkisi:</p>
+  <div id="imp"></div>
+ </details>
+ <details><summary>Ne kadar güvenilir?</summary>
+  <table class="t"><tr><th>Test</th><th>AUC</th></tr>
+   <tr><td>Zamansal (eski yıllarla eğit, yenilerde dene)</td><td>0,75</td></tr>
+   <tr><td>Mekânsal (pilot bölgeyi hiç görmeden)</td><td>0,64</td></tr>
+   <tr><td>2026 sezonu, tüm Ege</td><td>0,71</td></tr>
+   <tr><td>2026 sezonu, pilot bölge</td><td>0,86</td></tr></table>
+  <p>2026 pilot sonucu az sayıda yangına dayanıyor ve bir olaya fazla duyarlı; daha temkinli gösterge zamansal testteki 0,75.</p>
+ </details>
+ <details><summary>Hat analizi</summary>
+  <p>Hatlar OpenStreetMap'ten alındı (46 hat), 500 m'lik segmentlere bölündü ve her segmentin 100 m'lik koridorunda en yüksek ve ortalama risk hesaplandı. Erişim, en yakın araç yoluna ve toprak yola olan mesafeyle sınıflandı. <b>Kritik</b> segment: risk sınıfı 4 veya 5 ve yola uzaklığı 1 km'den fazla.</p>
+  <p>2024–2025'te koridorunun en az %30'u yanmış segmentlerde öncelik 0,4 ile çarpıldı (132 segment): yanmış alanda yakıt kısa vadede azalır.</p>
+ </details>
+ <details><summary>2026 sezonu geriye dönük testi</summary>
+  <p>Statik risk haritası, günlük sıcaklık, nem ve rüzgârdan üretilen bir yangın havası göstergesiyle birleştirildi. Gösterge son 10 yazın en kötü %10'luk günlerine ulaştığında, o bölgedeki çok yüksek riskli hatlar için alarm üretilir.</p>
+  <p>Sonuç: Haziran–Ağustos'taki 7 yangından 5'i ve yanan 88 hektarın 80'i alarm günlerinde çıktı. Ekim'deki yangınlar ise serin ve nemli günlerde başladı; bunlar hava koşullarıyla açıklanamıyor ve bu yöntemle yakalanmıyor.</p>
+  <p class="note">Testte gerçekleşen hava değerleri kullanıldı; işletmede bunun yerine 24–48 saatlik hava tahmini kullanılır.</p>
+ </details>
+ <details><summary>Sınırlılıklar</summary>
+  <ul>
+   <li>OSM hatları resmî bir hat envanteri değil. Gerçek hat verisiyle analiz birkaç dakikada yeniden çalıştırılabilir.</li>
+   <li>Risk yüzeyi yaklaşık 100 m çözünürlükte; tekil direk seviyesinde değil, koridor seviyesinde yorumlanmalı.</li>
+   <li>EFFIS yalnız yaklaşık 30 ha üstü yangınları güvenilir yakalar; küçük yangınlar eksik olabilir.</li>
+   <li>Model tutuşma olasılığını değil, geçmiş yangın örüntüsüne benzerliği ölçer; hava durumu tahmini içermez.</li>
+  </ul>
+ </details>
+ <details><summary>Kaynaklar</summary>
+  <ul>
+   <li>NASA FIRMS, MODIS ve VIIRS aktif yangın verisi</li>
+   <li>EFFIS, Avrupa Orman Yangını Bilgi Sistemi yanık alan veritabanı</li>
+   <li>ESA WorldCover 2021, SRTM, GHSL, TerraClimate, CHIRPS, MODIS NDVI/NDMI (Google Earth Engine)</li>
+   <li>OpenStreetMap katkıcıları: enerji hatları, tesisler, yollar</li>
+   <li>Open-Meteo, ERA5 tabanlı günlük hava verisi (2016–2026)</li>
+  </ul>
+  <p class="note">Analiz: Google Earth Engine, Python (GeoPandas). Harita: Leaflet. Kasım 2026.</p>
+ </details>
+</div></div>
+</div>
+
+<script>
+{
+const G = window.HAT || window.GDZ;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n, d=0) => Number(n).toLocaleString('tr-TR', {minimumFractionDigits:d, maximumFractionDigits:d});
+const COL = {5:'#cc3b3c', 4:'#f7844c', 3:'#f7c956'};
+const LABEL = {5:'Çok yüksek', 4:'Yüksek', 3:'Orta'};
+const THR = {3:0.625, 4:0.684, 5:0.763};
+let thr = 4, opac = 0.7, swipeOn = false, ratio = 0.5, yrMode = '2024', erMode = 'all', selRank = null;
+
+// ---- harita
+const map = L.map('map', {zoomControl:true, minZoom:9, maxZoom:16, zoomSnap:.25}).fitBounds([[38.07,26.28],[38.42,26.98]], {padding:[10,10]});
+map.createPane('land').style.zIndex = 150;
+map.createPane('risk').style.zIndex = 350;
+map.createPane('burn').style.zIndex = 380;
+map.createPane('lines').style.zIndex = 420;
+map.createPane('pts').style.zIndex = 620;
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {maxZoom:16, attribution:'Esri, HERE, Garmin, © OpenStreetMap'}).addTo(map);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {maxZoom:16, pane:'pts'}).addTo(map);
+// altlık yüklenemezse (çevrimdışı) pilot sınırı kara olarak görünür
+L.geoJSON(G.sinir, {pane:'land', interactive:false, style:{color:'#3a414d', weight:1, fillColor:'#262b33', fillOpacity:.55}}).addTo(map);
+[['Çeşme',38.323,26.303],['Alaçatı',38.282,26.374],['Urla',38.322,26.764],['Seferihisar',38.197,26.838],['Sığacık',38.193,26.786],['Zeytineli',38.247,26.553],['Gülbahçe',38.345,26.645]]
+ .forEach(([n,a,b]) => L.tooltip({permanent:true, direction:'center', className:'lbl', pane:'pts'}).setLatLng([a,b]).setContent(n).addTo(map));
+
+// ---- risk yüzeyi (tarayıcıda renklendirilir)
+const R = G.raster, raw = Uint8Array.from(atob(R.b64), c => c.charCodeAt(0));
+const cv = document.createElement('canvas'); cv.width = R.w; cv.height = R.h;
+const ctx = cv.getContext('2d'), img = ctx.createImageData(R.w, R.h);
+// 100 m'lik pikselleri yumuşatmak için 4 kat büyütülmüş kopya
+const big = document.createElement('canvas'); big.width = R.w*4; big.height = R.h*4;
+const bctx = big.getContext('2d'); bctx.imageSmoothingEnabled = true; bctx.imageSmoothingQuality = 'high';
+const stops = [[0.625,[247,201,86]],[0.70,[247,132,76]],[0.78,[204,59,60]],[0.90,[125,23,38]]];
+function ramp(v){
+ if (v <= stops[0][0]) return stops[0][1];
+ for (let i=1;i<stops.length;i++){ if (v <= stops[i][0]){ const [a,ca]=stops[i-1],[b,cb]=stops[i],t=(v-a)/(b-a); return ca.map((x,k)=>x+(cb[k]-x)*t); } }
+ return stops[stops.length-1][1];
+}
+function paint(){
+ const t = THR[thr], d = img.data;
+ for (let i=0;i<raw.length;i++){
+  const v = raw[i]/250, o = i*4;
+  if (raw[i] && v >= t){ const c = ramp(v); d[o]=c[0]; d[o+1]=c[1]; d[o+2]=c[2]; d[o+3]=255; } else d[o+3]=0;
+ }
+ ctx.putImageData(img,0,0);
+ bctx.clearRect(0,0,big.width,big.height); bctx.drawImage(cv,0,0,big.width,big.height);
+ riskLayer.setUrl(big.toDataURL());
+}
+const riskLayer = L.imageOverlay(cv.toDataURL(), R.bounds, {pane:'risk', opacity:opac, interactive:false, className:'riskimg'}).addTo(map);
+riskLayer.on('load', () => { const el = riskLayer.getElement(); if (el) el.style.imageRendering = 'auto'; });
+
+// ---- yanık alanlar
+const burnR = L.svg({pane:'burn'});
+let burnLayer = null;
+function drawBurn(){
+ if (burnLayer) map.removeLayer(burnLayer);
+ const ok = f => yrMode==='all' ? true : yrMode==='2024' ? f.properties.yil >= 2024 : f.properties.yil === 2026;
+ burnLayer = L.geoJSON(G.effis, {renderer:burnR, pane:'burn', filter:ok,
+  style: f => ({color:'#ffffff', weight:1.6, dashArray: f.properties.yil===2026 ? null : '4 3', fillColor:'#ffffff', fillOpacity: swipeOn ? (f.properties.yil===2026 ? .55 : .25) : .08}),
+  onEachFeature:(f,l)=>{ const p=f.properties; l.bindPopup(`<div class="pp"><h3>Yanık alan · ${esc(p.tarih)}</h3><table><tr><td>Alan</td><td>${fmt(p.alan_ha)} ha</td></tr><tr><td>Maki / çalı</td><td>%${fmt(p.maki_pct)}</td></tr><tr><td>İğne yapraklı</td><td>%${fmt(p.igne_yap_pct)}</td></tr><tr><td>Tarım</td><td>%${fmt(p.tarim_pct)}</td></tr></table><div class="note">Kaynak: EFFIS</div></div>`); }});
+ if (document.getElementById('lyBurn').checked) burnLayer.addTo(map);
+}
+
+// ---- hat segmentleri
+const lineR = L.svg({pane:'lines'});
+const segStyle = p => {
+ const s = p.risk_sinif, act = s >= thr;
+ return {color: act ? COL[s] : '#6b7280', weight: act ? (s===5?4:s===4?3.2:2.6) : 1.6, opacity: act ? 1 : .8, lineCap:'round'};
+};
+const casing = L.geoJSON(G.seg, {renderer:lineR, pane:'lines', interactive:false, style: f => ({color:'#0b0d10', weight: f.properties.risk_sinif>=thr ? 7 : 3.5, opacity:.9})});
+const segLayer = L.geoJSON(G.seg, {renderer:lineR, pane:'lines', style: f => segStyle(f.properties),
+ onEachFeature:(f,l)=>l.bindPopup(()=>segPopup(f.properties))});
+const segGroup = L.layerGroup([casing, segLayer]).addTo(map);
+function badge(s){ return s>=3 ? `<span class="badge" style="background:${COL[s]}">${LABEL[s]}</span>` : `<span class="badge" style="background:#9aa3b2">Düşük</span>`; }
+function kv(v){ return v ? `${fmt(+v/1000)} kV` : 'bilinmiyor'; }
+function segPopup(p){
+ return `<div class="pp"><h3>Hat segmenti ${esc(p.seg_id)}</h3><table>
+ <tr><td>Risk</td><td>${badge(p.risk_sinif)} %${fmt(p.risk_max*100)}</td></tr>
+ <tr><td>Doğal alan payı</td><td>%${fmt(p.dogal_oran*100)}</td></tr>
+ <tr><td>Erişim</td><td>${esc(p.erisim)}</td></tr>
+ <tr><td>Yola mesafe</td><td>${fmt(p.yol_mesafe_m)} m</td></tr>
+ <tr><td>Gerilim</td><td>${kv(p.voltage)}</td></tr>
+ <tr><td>Yakıt durumu</td><td>${esc(p.yakit_durumu)}${p.son_yangin_yili ? ' ('+esc(p.son_yangin_yili)+')' : ''}</td></tr>
+ <tr><td>Öncelik puanı</td><td>${fmt(p.oncelik,1)}</td></tr></table></div>`;
+}
+
+// ---- öncelikli noktalar
+const ptMarkers = {};
+const ptLayer = L.layerGroup().addTo(map);
+G.pts.features.forEach(f => {
+ const p = f.properties, [lon,lat] = f.geometry.coordinates;
+ const m = L.marker([lat,lon], {pane:'pts', icon:L.divIcon({className:'', html:`<div class="pin" id="pin${p.oncelik_sira}">${p.oncelik_sira}</div>`, iconSize:[22,22], iconAnchor:[11,11]}), riseOnHover:true});
+ m.bindPopup(`<div class="pp"><h3>Öncelik #${esc(p.oncelik_sira)}</h3><table>
+ <tr><td>Risk</td><td>${badge(p.risk_etiket==='Çok yüksek'?5:p.risk_etiket==='Yüksek'?4:3)} %${fmt(p.risk_max*100)}</td></tr>
+ <tr><td>Öncelik puanı</td><td>${fmt(p.oncelik,1)}</td></tr>
+ <tr><td>Doğal alan payı</td><td>%${fmt(p.dogal_oran*100)}</td></tr>
+ <tr><td>Erişim</td><td>${esc(p.erisim)}</td></tr>
+ <tr><td>Yola mesafe</td><td>${fmt(p.yol_mesafe_m)} m</td></tr>
+ <tr><td>Gerilim</td><td>${kv(p.voltage)}</td></tr>
+ <tr><td>Koordinat</td><td>${lat.toFixed(5)}, ${lon.toFixed(5)}</td></tr></table></div>`);
+ m.on('click', () => select(p.oncelik_sira, false));
+ ptMarkers[p.oncelik_sira] = {m, p, ll:[lat,lon]};
+ m.addTo(ptLayer);
+});
+
+// ---- 2026 FIRMS ve tesisler
+const flame = '<svg width="20" height="24" viewBox="0 0 20 24"><path d="M10 1c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3-1-5 1-8z" fill="#cc3b3c" stroke="#111" stroke-width="1"/><path d="M10 10c1 2 3 3 3 6a3 3 0 0 1-6 0c0-2 2-3 3-6z" fill="#f7c956"/></svg>';
+const f26 = L.geoJSON(G.f26, {pointToLayer:(f,ll)=>L.marker(ll,{pane:'pts', icon:L.divIcon({className:'', html:flame, iconSize:[20,24], iconAnchor:[10,22]})}),
+ onEachFeature:(f,l)=>{const p=f.properties; l.bindPopup(`<div class="pp"><h3>Aktif yangın · ${esc(p.tarih)}</h3><table><tr><td>Uydu güveni</td><td>%${esc(p.confidence)}</td></tr><tr><td>Modelin riski</td><td>${badge(p.model_sinif)} %${fmt(p.model_risk*100)}</td></tr></table><div class="note">${esc(p.aciklama)}</div></div>`);}});
+const tes = L.geoJSON(G.tes, {pointToLayer:(f,ll)=>L.circleMarker(ll,{pane:'pts', radius: f.properties.tur==='Rüzgâr türbini'?3:6, color:'#0b0d10', weight:1, fillColor: f.properties.tur==='Rüzgâr türbini'?'#8fb8de':'#e6edf5', fillOpacity:1}),
+ onEachFeature:(f,l)=>{const p=f.properties; l.bindPopup(`<div class="pp"><h3>${esc(p.tur)}</h3><table><tr><td>Ad</td><td>${esc(p.name||'–')}</td></tr><tr><td>İşletmeci</td><td>${esc(p.operator||'–')}</td></tr><tr><td>500 m içinde riskli hat</td><td>${fmt(p.riskli_hat_m)} m</td></tr></table></div>`);}});
+
+// ---- göstergeler
+function km(fn){ return G.seg.features.filter(f=>fn(f.properties)).reduce((a,f)=>a+f.properties.uzunluk_m,0)/1000; }
+const tot = km(()=>true);
+function kpis(){
+ const hi = km(p=>p.risk_sinif>=4), vh = km(p=>p.risk_sinif===5), kr = km(p=>p.kritik==='Evet');
+ document.getElementById('kpis').innerHTML = [
+  ['', fmt(tot), 'analiz edilen hat'],
+  ['k4', fmt(hi), 'yüksek risk ve üstü'],
+  ['k5', fmt(vh), 'çok yüksek risk'],
+  ['k5', fmt(kr), 'kritik, erişimi zor']
+ ].map(([c,v,t])=>`<div class="kpi ${c}"><b>${v}<small>km</small></b><span>${t}</span></div>`).join('');
+}
+function bars(){
+ const rows = [[5,'Çok yüksek'],[4,'Yüksek'],[3,'Orta'],[2,'Düşük']];
+ document.getElementById('bars').innerHTML = rows.map(([s,n])=>{
+  const v = s===2 ? km(p=>p.risk_sinif<=2) : km(p=>p.risk_sinif===s), on = s>=thr;
+  return `<div class="bar" style="opacity:${on?1:.45}"><span>${n}</span><div class="t"><i style="width:${v/tot*100}%;background:${s===2?'#6b7280':COL[s]}"></i></div><span class="v">${fmt(v)} km</span></div>`;
+ }).join('');
+}
+const imp = [['Yağış anomalisi (kış–bahar)',552],['Yaz rüzgârı',536],['Kış–bahar yağışı',522],['Yaz su açığı',495],['Yaz en yüksek sıcaklık',447],['Yükselti',430],['Yerleşime uzaklık',361],['Önceki yaz NDVI',354],['Önceki yaz NDMI',334],['Güneye bakış',281]];
+document.getElementById('imp').innerHTML = imp.map(([n,v])=>`<div class="bar" style="grid-template-columns:150px minmax(0,1fr)"><span>${n}</span><div class="t"><i style="width:${v/552*100}%;background:var(--c4)"></i></div></div>`).join('');
+
+// ---- liste
+function list(){
+ const items = Object.values(ptMarkers).filter(({p}) => erMode==='all' || p.erisim.startsWith(erMode) || (erMode==='Zor' && /Zor|Çok zor/.test(p.erisim)));
+ document.getElementById('list').innerHTML = items.length ? items.map(({p})=>{
+  const s = p.risk_etiket==='Çok yüksek'?5:p.risk_etiket==='Yüksek'?4:3;
+  return `<button class="it${selRank===p.oncelik_sira?' sel':''}" data-r="${p.oncelik_sira}"><span class="n">${p.oncelik_sira}</span><span class="a"><span style="color:${COL[s]}">${LABEL[s]}</span> · ${esc(p.erisim.split(' (')[0])} erişim<small>Yola ${fmt(p.yol_mesafe_m)} m · doğal %${fmt(p.dogal_oran*100)}</small></span><span class="p">%${fmt(p.risk_max*100)}</span></button>`;
+ }).join('') : '<p class="note">Bu erişim sınıfında öncelikli nokta yok.</p>';
+}
+function select(r, fly=true){
+ selRank = r;
+ document.querySelectorAll('.pin').forEach(e=>e.classList.toggle('sel', e.id==='pin'+r));
+ list();
+ const it = document.querySelector(`.it[data-r="${r}"]`); if (it) it.scrollIntoView({block:'nearest'});
+ if (fly){ const o = ptMarkers[r]; map.flyTo(o.ll, 14, {duration:.8}); map.once('moveend', ()=>o.m.openPopup()); }
+}
+document.getElementById('list').addEventListener('click', e => { const b = e.target.closest('.it'); if (b) select(+b.dataset.r); });
+document.getElementById('erSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; erMode = b.dataset.e; document.querySelectorAll('#erSeg button').forEach(x=>x.classList.toggle('on', x===b)); list(); });
+
+// ---- eşik ve opaklık
+document.getElementById('thr').addEventListener('input', e => { thr = +e.target.value; paint(); segLayer.setStyle(f=>segStyle(f.properties)); casing.setStyle(f=>({weight: f.properties.risk_sinif>=thr?7:3.5})); bars(); });
+document.getElementById('op').addEventListener('input', e => { opac = e.target.value/100; riskLayer.setOpacity(opac); });
+
+// ---- perde (swipe)
+const wrap = document.getElementById('mapwrap'), div = document.getElementById('divider');
+function clip(){
+ const rp = map.getPane('risk'), bp = map.getPane('burn');
+ if (!swipeOn){ rp.style.clip = bp.style.clip = ''; return; }
+ const sz = map.getSize(), nw = map.containerPointToLayerPoint([0,0]), se = map.containerPointToLayerPoint(sz), x = nw.x + sz.x*ratio;
+ rp.style.clip = `rect(${nw.y}px, ${x}px, ${se.y}px, ${nw.x}px)`;
+ bp.style.clip = `rect(${nw.y}px, ${se.x}px, ${se.y}px, ${x}px)`;
+ div.style.left = (ratio*100)+'%';
+}
+map.on('move zoom zoomend resize', clip);
+function setSwipe(on){
+ if (on && scOn) setScen(false);
+ swipeOn = on;
+ const b = document.getElementById('swipeBtn');
+ b.textContent = on ? 'Karşılaştırma perdesini kapat' : 'Karşılaştırma perdesini aç';
+ b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+ ['divider','tagL','tagR'].forEach(id => document.getElementById(id).style.display = on ? (id==='divider'?'block':'block') : 'none');
+ if (on){ document.getElementById('lyBurn').checked = true; document.getElementById('lyRisk').checked = true; riskLayer.addTo(map); }
+ drawBurn(); clip();
+}
+document.getElementById('swipeBtn').addEventListener('click', () => setSwipe(!swipeOn));
+let drag = false;
+L.DomEvent.disableClickPropagation(div);
+div.addEventListener('pointerdown', e => { drag = true; div.setPointerCapture(e.pointerId); map.dragging.disable(); });
+div.addEventListener('pointermove', e => { if (!drag) return; const r = wrap.getBoundingClientRect(); ratio = Math.min(.97, Math.max(.03, (e.clientX - r.left)/r.width)); clip(); });
+div.addEventListener('pointerup', () => { drag = false; map.dragging.enable(); });
+div.addEventListener('keydown', e => { if (e.key==='ArrowLeft') ratio=Math.max(.03,ratio-.05); else if (e.key==='ArrowRight') ratio=Math.min(.97,ratio+.05); else return; e.preventDefault(); clip(); });
+document.getElementById('yrSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; yrMode = b.dataset.y; document.querySelectorAll('#yrSeg button').forEach(x=>x.classList.toggle('on', x===b)); drawBurn(); });
+
+// ---- katman kutuları
+const LY = {lyRisk:riskLayer, lySeg:segGroup, lyPts:ptLayer, lyF26:f26, lyTes:tes};
+Object.entries(LY).forEach(([id,l]) => document.getElementById(id).addEventListener('change', e => e.target.checked ? l.addTo(map) : map.removeLayer(l)));
+document.getElementById('lyBurn').addEventListener('change', e => e.target.checked ? burnLayer.addTo(map) : map.removeLayer(burnLayer));
+
+// ---- pencereler
+const CONTACT = {eposta:'', telefon:'', github:'https://github.com/mirsatg'};
+document.getElementById('contact').innerHTML = '<b style="font-size:14px">İletişim</b><br>' +
+ [CONTACT.eposta && 'E-posta: '+esc(CONTACT.eposta), CONTACT.telefon && 'Telefon: '+esc(CONTACT.telefon), `GitHub: <a href="${CONTACT.github}">${esc(CONTACT.github.replace('https://',''))}</a>`].filter(Boolean).join('<br>');
+function openM(id){ document.querySelectorAll('.modal').forEach(m=>m.hidden = m.id!==id); const f = document.querySelector('#'+id+' .x'); if (f) f.focus(); }
+function closeM(){ document.querySelectorAll('.modal').forEach(m=>m.hidden=true); }
+document.addEventListener('click', e => {
+ const o = e.target.closest('[data-open]'); if (o){ openM(o.dataset.open); return; }
+ if (e.target.closest('[data-close]') || e.target.classList.contains('modal')) closeM();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeM(); });
+document.getElementById('csvBtn').addEventListener('click', () => {
+ const rows = [['oncelik_sira','enlem','boylam','risk_sinifi','risk_yuzde','oncelik_puani','dogal_alan_yuzde','erisim','yola_mesafe_m']];
+ Object.values(ptMarkers).forEach(({p,ll}) => rows.push([p.oncelik_sira, ll[0].toFixed(6), ll[1].toFixed(6), p.risk_etiket, Math.round(p.risk_max*100), p.oncelik, Math.round(p.dogal_oran*100), p.erisim, Math.round(p.yol_mesafe_m)]));
+ const csv = '\ufeff' + rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');
+ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'})); a.download = 'oncelikli_20_nokta.csv';
+ document.body.appendChild(a); a.click(); a.remove();
+});
+openM('exec');
+
+// ---- 2026 sezonu senaryosu
+const S = G.sen, Z = ['W','C','E'], ZC = {W:'#8fb8de', C:'#c3a6e0', E:'#f7c956'}, ZN = {W:'Batı', C:'Orta', E:'Doğu'};
+const AY = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const trDay = d => `${+d.slice(3)} ${AY[+d.slice(0,2)-1]} 2026`;
+let scOn = false, di = S.days.indexOf('07-30'), timer = null;
+const idx = (z,i) => S.h[z][i] / S.p90[z] * 100;
+const alarmZ = i => Z.filter(z => idx(z,i) >= 100);
+const scSeg = L.geoJSON(G.seg, {renderer:lineR, pane:'lines', interactive:false, style:()=>({})});
+const scFire = L.layerGroup();
+function scStyle(){
+ const az = alarmZ(di);
+ scSeg.setStyle(f => { const p = f.properties, on = p.risk_sinif===5 && az.includes(S.sz[p.seg_id]);
+  return on ? {color:'#ff3b30', weight:6, opacity:1} : {color:'#5b6270', weight:1.6, opacity:.7}; });
+ scFire.clearLayers();
+ const d = '2026-' + S.days[di];
+ L.geoJSON(G.effis, {pane:'burn', renderer:burnR, filter:f=>f.properties.tarih===d, style:{color:'#fff', weight:2, fillColor:'#ff7a1a', fillOpacity:.75},
+  onEachFeature:(f,l)=>{ const c = l.getBounds().getCenter(); L.marker(c,{pane:'pts', icon:L.divIcon({className:'', html:flame, iconSize:[20,24], iconAnchor:[10,22]})}).addTo(scFire); }}).addTo(scFire);
+ const km = G.seg.features.filter(f=>f.properties.risk_sinif===5 && az.includes(S.sz[f.properties.seg_id])).reduce((a,f)=>a+f.properties.uzunluk_m,0)/1000;
+ const fd = S.fires.filter(f=>f.d===S.days[di]), ha = fd.reduce((a,f)=>a+f.ha,0);
+ document.getElementById('scDay').textContent = trDay(S.days[di]);
+ const al = document.getElementById('scAl');
+ al.textContent = az.length ? `ALARM · ${az.map(z=>ZN[z]).join(', ')} · ${fmt(km)} km hat` : 'Alarm yok';
+ al.style.background = az.length ? '#cc3b3c' : '#2a303b'; al.style.color = az.length ? '#fff' : 'var(--muted)';
+ document.getElementById('scSt').textContent = fd.length ? `O gün ${fd.length} yangın, ${fmt(ha)} ha yandı` : '';
+ document.getElementById('scR').value = di; drawChart();
+}
+function drawChart(){
+ const el = document.getElementById('chart'), W = el.clientWidth, H = el.clientHeight, n = S.days.length, top = 18, bot = 16;
+ const x = i => 6 + i*(W-12)/(n-1), y = v => top + (H-top-bot)*(1 - Math.min(v,150)/150);
+ let svg = `<svg viewBox="0 0 ${W} ${H}">`;
+ Z.forEach(z => { svg += `<polyline fill="none" stroke="${ZC[z]}" stroke-width="1.5" stroke-opacity=".85" points="${S.days.map((_,i)=>x(i).toFixed(1)+','+y(idx(z,i)).toFixed(1)).join(' ')}"/>`; });
+ svg += `<line x1="0" x2="${W}" y1="${y(100)}" y2="${y(100)}" stroke="#cc3b3c" stroke-dasharray="4 3"/>`;
+ S.days.forEach((d,i)=>{ if (d.slice(3)==='01') svg += `<text x="${x(i)+3}" y="${H-3}" fill="#9aa3b2" font-size="11">${AY[+d.slice(0,2)-1]}</text><line x1="${x(i)}" x2="${x(i)}" y1="${top}" y2="${H-bot}" stroke="#2e3440"/>`; });
+ [...new Set(S.fires.map(f=>f.d))].forEach(d=>{ const i = S.days.indexOf(d); svg += `<text x="${x(i)}" y="13" font-size="12" text-anchor="middle">🔥</text>`; });
+ svg += `<line x1="${x(di)}" x2="${x(di)}" y1="${top-2}" y2="${H-bot}" stroke="#fff" stroke-width="2"/></svg>`;
+ el.innerHTML = svg;
+}
+const chartRO = new ResizeObserver(() => { if (scOn) drawChart(); }); chartRO.observe(document.getElementById('chart'));
+document.getElementById('chart').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); di = Math.round((e.clientX - r.left - 6)/(r.width-12)*(S.days.length-1)); di = Math.max(0, Math.min(S.days.length-1, di)); scStyle(); });
+document.getElementById('scR').addEventListener('input', e => { di = +e.target.value; scStyle(); });
+function setScen(on){
+ scOn = on; document.body.classList.toggle('scen', on);
+ document.getElementById('scen').style.display = on ? 'block' : 'none';
+ if (on){ if (swipeOn) setSwipe(false); map.removeLayer(segGroup); map.removeLayer(ptLayer); if (burnLayer) map.removeLayer(burnLayer); scSeg.addTo(map); scFire.addTo(map); scStyle(); }
+ else { stop(); map.removeLayer(scSeg); map.removeLayer(scFire); if (document.getElementById('lySeg').checked) segGroup.addTo(map); if (document.getElementById('lyPts').checked) ptLayer.addTo(map); drawBurn(); }
+}
+function stop(){ clearInterval(timer); timer = null; document.getElementById('play').textContent = '▶ Oynat'; }
+document.getElementById('play').addEventListener('click', () => {
+ if (timer){ stop(); return; }
+ if (di >= S.days.length-1) di = 0;
+ document.getElementById('play').textContent = '❚❚ Durdur';
+ timer = setInterval(() => { di++; scStyle(); if (di >= S.days.length-1) stop(); }, 160);
+});
+document.getElementById('scenBtn').addEventListener('click', () => { closeM(); setScen(true); });
+document.getElementById('scClose').addEventListener('click', () => setScen(false));
+kpis(); bars(); list(); paint(); drawBurn();
+}
+</script>
+</body>
+</html>
